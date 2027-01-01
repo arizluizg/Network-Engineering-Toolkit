@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Network Engineering Toolkit — Subnet Calculator, VLSM &amp; Port Scanner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <div class="app-shell">
+    {% include "sidebar.html" %}
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button
+            id="mobileMenuBtn"
+            class="icon-btn mobile-only"
+            type="button"
+            aria-label="Toggle navigation menu"
+          >
+            ☰
+          </button>
+          <div>
+            <h1 id="pageTitle" class="page-title">IPv4 Subnet Calculator</h1>
+            <p id="pageSubtitle" class="page-subtitle">
+              Compute network ranges, broadcast addresses, wildcard masks, usable hosts &amp; 32-bit binary math
+            </p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button id="themeToggleBtn" class="btn btn-ghost" type="button" title="Switch light/dark theme">
+            <span id="themeIcon">☀️</span>
+            <span id="themeLabel">Light</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="tab-container">
+        {% include "toolkit/subnet.html" %}
+        {% include "toolkit/vlsm.html" %}
+        {% include "toolkit/scanner.html" %}
+        {% include "toolkit/reference.html" %}
+      </div>
+    </main>
+  </div>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script>
+    window.NETKIT_CONFIG = {
+      maxWebPorts: {{ max_web_ports | tojson }},
+      portPresets: {{ port_presets | tojson }}
+    };
+  </script>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+  <script src="{{ url_for('static', filename='subnet.js') }}"></script>
+  <script src="{{ url_for('static', filename='vlsm.js') }}"></script>
+  <script src="{{ url_for('static', filename='scanner.js') }}"></script>
+  <script src="{{ url_for('static', filename='reference.js') }}"></script>
+</body>
+</html>

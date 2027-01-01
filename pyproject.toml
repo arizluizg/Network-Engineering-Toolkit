@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "network-engineering-toolkit"
+version = "1.0.0"
+description = "IPv4 CIDR Subnet Calculator, VLSM Planner, and Multi-Threaded TCP Port Scanner (Flask Web App + CLI)"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "Flask>=3.0,<4.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0,<10.0",
+]
+
+[project.scripts]
+netkit = "network_toolkit.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["network_toolkit*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
