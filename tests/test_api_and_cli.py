@@ -25,6 +25,7 @@ def test_home_and_health_routes(client) -> None:
     assert b"Network Engineering Toolkit" in home.data
 
     for asset in (
+        "/static/logo.png",
         "/static/style.css",
         "/static/app.js",
         "/static/subnet.js",

@@ -1,3 +1,7 @@
+<p align="left">
+  <img src="public/static/logo.png" alt="ALG NetKit Logo" width="56" />
+</p>
+
 # Network Engineering Toolkit
 
 A modular **Python (Flask) + JavaScript** web workbench and CLI for Network Engineering fundamentals: **IPv4 CIDR Subnet Calculation**, **Equal Subnet Splitting**, **VLSM Allocation Planning**, and **Multi-Threaded TCP Port Scanning**.
