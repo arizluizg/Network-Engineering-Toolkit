@@ -1,4 +1,4 @@
-/* Equal Subnet Splitter & VLSM Planner tab */
+/* Module 02 — VLSM Allocator & Equal Subnet Splitter */
 (() => {
   const modeBtns = document.querySelectorAll("[data-vlsm-mode]");
   const modePanels = {
@@ -16,7 +16,6 @@
     });
   });
 
-  // --- VLSM Planner ---
   const vlsmForm = document.getElementById("vlsmForm");
   const vlsmBaseCidr = document.getElementById("vlsmBaseCidr");
   const vlsmRfc3021 = document.getElementById("vlsmRfc3021");
@@ -31,7 +30,16 @@
   const vlsmTableBody = document.getElementById("vlsmTableBody");
   const exportVlsmCsvBtn = document.getElementById("exportVlsmCsvBtn");
 
-  const PALETTE = ["#22d3ee", "#34d399", "#fbbf24", "#a78bfa", "#fb7185", "#60a5fa", "#f97316"];
+  // High-contrast architectural block colors paired with readable text color
+  const BLOCK_THEMES = [
+    { bg: "#11387f", fg: "#ffffff" },
+    { bg: "#f5c400", fg: "#111827" },
+    { bg: "#0b8a58", fg: "#ffffff" },
+    { bg: "#2b6cb0", fg: "#ffffff" },
+    { bg: "#d97706", fg: "#ffffff" },
+    { bg: "#475569", fg: "#ffffff" },
+  ];
+
   let lastVlsmData = null;
 
   function addVlsmRow(name = "", hosts = "") {
@@ -40,7 +48,7 @@
 
     const nameInput = document.createElement("input");
     nameInput.type = "text";
-    nameInput.className = "mono-input vlsm-name";
+    nameInput.className = "mono vlsm-name";
     nameInput.placeholder = "Subnet name (e.g. Engineering)";
     nameInput.value = name;
     nameInput.required = true;
@@ -48,15 +56,15 @@
     const hostsInput = document.createElement("input");
     hostsInput.type = "number";
     hostsInput.min = "1";
-    hostsInput.className = "mono-input vlsm-hosts";
+    hostsInput.className = "mono vlsm-hosts";
     hostsInput.placeholder = "Hosts";
     hostsInput.value = hosts;
     hostsInput.required = true;
 
     const removeBtn = document.createElement("button");
     removeBtn.type = "button";
-    removeBtn.className = "btn-danger-ghost";
-    removeBtn.title = "Remove subnet";
+    removeBtn.className = "btn-remove";
+    removeBtn.title = "Remove subnet row";
     removeBtn.textContent = "✕";
     removeBtn.addEventListener("click", () => {
       if (vlsmRowsContainer.children.length > 1) {
@@ -97,21 +105,23 @@
     vlsmResults.classList.remove("hidden");
 
     vlsmSummaryText.textContent =
-      `${data.base_cidr}: allocated ${data.allocated_addresses.toLocaleString()} of ` +
-      `${data.base_total_addresses.toLocaleString()} addresses (${data.space_used_pct}% used) ` +
-      `across ${data.allocations.length} subnets · ${data.remaining_addresses.toLocaleString()} addresses free.`;
+      `${data.base_cidr} // ALLOCATED ${data.allocated_addresses.toLocaleString()} / ` +
+      `${data.base_total_addresses.toLocaleString()} ADDRESSES (${data.space_used_pct}%) · ` +
+      `${data.remaining_addresses.toLocaleString()} FREE`;
 
-    // Proportional bar
+    // Partition map
     vlsmBar.innerHTML = "";
     data.allocations.forEach((alloc, idx) => {
       const pct = (alloc.total_addresses / data.base_total_addresses) * 100;
+      const theme = BLOCK_THEMES[idx % BLOCK_THEMES.length];
       const seg = document.createElement("div");
-      seg.className = "util-segment";
+      seg.className = "part-block";
       seg.style.width = `${pct}%`;
-      seg.style.background = PALETTE[idx % PALETTE.length];
+      seg.style.background = theme.bg;
+      seg.style.color = theme.fg;
       seg.title = `${alloc.name}: ${alloc.allocated_cidr} (${alloc.total_addresses} IPs)`;
-      if (pct >= 9) {
-        seg.textContent = `${alloc.name} (/${alloc.prefix})`;
+      if (pct >= 10) {
+        seg.textContent = `${alloc.name} /${alloc.prefix}`;
       }
       vlsmBar.appendChild(seg);
     });
@@ -119,36 +129,36 @@
     if (data.remaining_addresses > 0) {
       const freePct = (data.remaining_addresses / data.base_total_addresses) * 100;
       const freeSeg = document.createElement("div");
-      freeSeg.className = "util-segment util-free";
+      freeSeg.className = "part-block part-free";
       freeSeg.style.width = `${freePct}%`;
-      freeSeg.title = `Free space: ${data.remaining_addresses} addresses`;
+      freeSeg.title = `Unallocated space: ${data.remaining_addresses} addresses`;
       if (freePct >= 10) {
-        freeSeg.textContent = "Free";
+        freeSeg.textContent = "FREE";
       }
       vlsmBar.appendChild(freeSeg);
     }
 
-    // Free blocks badges
+    // Free CIDR pills
     vlsmFreeBlocks.innerHTML = "";
     if (data.free_blocks.length > 0) {
       const label = document.createElement("span");
-      label.textContent = "Remaining CIDR blocks:";
+      label.textContent = "UNALLOCATED CIDR BLOCKS:";
       vlsmFreeBlocks.appendChild(label);
       data.free_blocks.forEach((block) => {
-        const badge = document.createElement("span");
-        badge.className = "badge badge-cyan";
-        badge.textContent = `${block.cidr} (${block.total_addresses.toLocaleString()} IPs)`;
-        vlsmFreeBlocks.appendChild(badge);
+        const tag = document.createElement("span");
+        tag.className = "tag tag-outline";
+        tag.textContent = `${block.cidr} (${block.total_addresses.toLocaleString()})`;
+        vlsmFreeBlocks.appendChild(tag);
       });
     } else {
-      vlsmFreeBlocks.textContent = "100% of address space allocated (0 unallocated blocks).";
+      vlsmFreeBlocks.textContent = "100% OF ADDRESS SPACE ALLOCATED (0 FREE BLOCKS)";
     }
 
-    // Table
+    // Allocation ledger table with inline utilization micro-bars
     vlsmTableBody.innerHTML = "";
     data.allocations.forEach((alloc) => {
       const tr = document.createElement("tr");
-      const cells = [
+      const textCells = [
         [alloc.name, ""],
         [alloc.required_hosts.toLocaleString(), "mono"],
         [alloc.usable_hosts.toLocaleString(), "mono"],
@@ -156,14 +166,31 @@
         [alloc.subnet_mask, "mono"],
         [alloc.usable_range, "mono"],
         [alloc.broadcast_address, "mono"],
-        [`${alloc.utilization_pct}%`, "mono"],
       ];
-      cells.forEach(([text, cls]) => {
+      textCells.forEach(([text, cls]) => {
         const td = document.createElement("td");
         if (cls) td.className = cls;
         td.textContent = text;
         tr.appendChild(td);
       });
+
+      const utilTd = document.createElement("td");
+      utilTd.className = "mono";
+      const wrap = document.createElement("div");
+      wrap.className = "util-cell";
+      const bar = document.createElement("div");
+      bar.className = "micro-bar";
+      const fill = document.createElement("div");
+      fill.className = `micro-fill ${alloc.utilization_pct >= 75 ? "" : "micro-fill-gold"}`;
+      fill.style.width = `${Math.min(100, alloc.utilization_pct)}%`;
+      bar.appendChild(fill);
+      const pctText = document.createElement("span");
+      pctText.textContent = `${alloc.utilization_pct}%`;
+      wrap.appendChild(bar);
+      wrap.appendChild(pctText);
+      utilTd.appendChild(wrap);
+      tr.appendChild(utilTd);
+
       vlsmTableBody.appendChild(tr);
     });
   }
@@ -213,7 +240,7 @@
     );
   });
 
-  // --- Equal Subnet Splitter ---
+  // Equal Subnet Splitter
   const splitForm = document.getElementById("splitForm");
   const splitBaseCidr = document.getElementById("splitBaseCidr");
   const splitNewPrefix = document.getElementById("splitNewPrefix");
@@ -237,14 +264,14 @@
       splitError.classList.add("hidden");
       splitResults.classList.remove("hidden");
 
-      splitSummaryTitle.textContent = `${data.parent_cidr} split into ${data.total_subnets.toLocaleString()} × /${data.new_prefix} subnets`;
+      splitSummaryTitle.textContent = `${data.parent_cidr} → ${data.total_subnets.toLocaleString()} × /${data.new_prefix}`;
       splitSummaryMeta.textContent =
-        `Mask: ${data.subnet_mask} · Wildcard: ${data.wildcard_mask} · ` +
-        `${data.usable_hosts_per_subnet.toLocaleString()} usable hosts/subnet (${data.borrowed_bits} borrowed bits)`;
+        `MASK ${data.subnet_mask} · WILDCARD ${data.wildcard_mask} · ` +
+        `${data.usable_hosts_per_subnet.toLocaleString()} USABLE/SUBNET (${data.borrowed_bits} BORROWED BITS)`;
 
       if (data.truncated) {
         splitTruncatedNote.textContent =
-          `Showing the first ${data.returned_subnets} of ${data.total_subnets.toLocaleString()} subnets to keep the page fast.`;
+          `Displaying the first ${data.returned_subnets} of ${data.total_subnets.toLocaleString()} child subnets.`;
         splitTruncatedNote.classList.remove("hidden");
       } else {
         splitTruncatedNote.classList.add("hidden");
@@ -253,15 +280,14 @@
       splitTableBody.innerHTML = "";
       data.subnets.forEach((s) => {
         const tr = document.createElement("tr");
-        const cells = [
+        [
           [String(s.index), "mono"],
           [s.cidr, "mono"],
           [s.network_address, "mono"],
           [s.usable_range, "mono"],
           [s.broadcast_address, "mono"],
           [s.usable_hosts.toLocaleString(), "mono"],
-        ];
-        cells.forEach(([text, cls]) => {
+        ].forEach(([text, cls]) => {
           const td = document.createElement("td");
           td.className = cls;
           td.textContent = text;
@@ -297,6 +323,5 @@
     );
   });
 
-  // Load initial VLSM preset so tab is ready immediately
   loadOfficePreset();
 })();

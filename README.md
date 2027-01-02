@@ -46,15 +46,16 @@ Network-Engineering-Toolkit/
 │   └── cli.py                    # Subcommand & interactive terminal UI
 ├── templates/
 │   ├── index.html
-│   ├── sidebar.html
+│   ├── header.html
 │   └── toolkit/
 │       ├── subnet.html
 │       ├── vlsm.html
 │       ├── scanner.html
 │       └── reference.html
 ├── public/static/
-│   ├── style.css                 # Responsive dark/light NOC workbench theme
-│   ├── app.js                    # Shared shell, navigation, theme, CSV export
+│   ├── logo.png                  # ALG brand logo & favicon
+│   ├── style.css                 # Swiss Blueprint (light) & Hardware Rack (dark) theme
+│   ├── app.js                    # Shared top-rail navigation, theme, CSV export
 │   ├── subnet.js
 │   ├── vlsm.js
 │   ├── scanner.js

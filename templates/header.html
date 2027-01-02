@@ -1,0 +1,85 @@
+<header class="instrument-header">
+  <div class="header-top">
+    <div class="brand-lockup">
+      <img
+        src="{{ url_for('static', filename='logo.png') }}"
+        alt="ALG NetKit Logo"
+        class="brand-logo"
+        width="38"
+        height="38"
+      />
+      <div class="brand-meta">
+        <div class="brand-row">
+          <span class="brand-name">NETKIT</span>
+          <span class="brand-tag mono">v1.0</span>
+        </div>
+        <span class="brand-tagline">NETWORK ENGINEERING WORKBENCH</span>
+      </div>
+    </div>
+
+    <div class="header-telemetry">
+      <span class="status-pill mono">
+        <span class="status-led" aria-hidden="true"></span>
+        BITWISE 32-BIT ENGINE
+      </span>
+      <button id="themeToggleBtn" class="theme-switch mono" type="button" title="Toggle Blueprint Light / Rack Dark">
+        <span id="themeIcon" aria-hidden="true">◑</span>
+        <span id="themeLabel">RACK DARK</span>
+      </button>
+    </div>
+  </div>
+
+  <nav class="module-nav" aria-label="Toolkit modules">
+    <button
+      class="module-tab active"
+      type="button"
+      data-tab="subnet"
+      data-code="MOD // 01"
+      data-title="IPv4 Subnet &amp; CIDR Analyzer"
+      data-subtitle="32-bit bitwise network decomposition, address-space topology, wildcard masks &amp; host verification"
+      data-cli="python cli.py subnet 192.168.1.10/24 --binary"
+    >
+      <span class="tab-num mono">01</span>
+      <span class="tab-name">SUBNET ANALYZER</span>
+    </button>
+
+    <button
+      class="module-tab"
+      type="button"
+      data-tab="vlsm"
+      data-code="MOD // 02"
+      data-title="VLSM Allocator &amp; Subnet Splitter"
+      data-subtitle="Pack department host counts into optimal non-overlapping CIDR blocks or slice networks evenly"
+      data-cli="python cli.py vlsm 192.168.10.0/24 Engineering:60 Sales:28 Guest:14 Link:2"
+    >
+      <span class="tab-num mono">02</span>
+      <span class="tab-name">VLSM / SPLITTER</span>
+    </button>
+
+    <button
+      class="module-tab"
+      type="button"
+      data-tab="scanner"
+      data-code="MOD // 03"
+      data-title="TCP Connect Port Scanner"
+      data-subtitle="Concurrent multi-threaded TCP probe with service identification, latency telemetry &amp; banner reads"
+      data-cli="python cli.py scan 127.0.0.1 --ports web --timeout 0.4"
+    >
+      <span class="tab-num mono">03</span>
+      <span class="tab-name">TCP PORT SCANNER</span>
+    </button>
+
+    <button
+      class="module-tab"
+      type="button"
+      data-tab="reference"
+      data-code="MOD // 04"
+      data-title="IPv4 CIDR Reference Matrix"
+      data-subtitle="Complete /0 through /32 datasheet — click any prefix row to inspect it in Module 01"
+      data-cli="python cli.py subnet 10.0.0.0/16 --split 24"
+    >
+      <span class="tab-num mono">04</span>
+      <span class="tab-name">CIDR MATRIX</span>
+    </button>
+  </nav>
+</header>

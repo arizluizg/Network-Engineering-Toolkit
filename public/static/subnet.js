@@ -1,22 +1,27 @@
-/* IPv4 Subnet Calculator & IP Membership Check tab */
+/* Module 01 — IPv4 Subnet Analyzer, Topology Rail & RFC 32-Bit Register Diagram */
 (() => {
   const form = document.getElementById("subnetForm");
   const targetInput = document.getElementById("subnetInput");
   const maskInput = document.getElementById("subnetMaskInput");
   const prefixSlider = document.getElementById("prefixSlider");
   const prefixBadge = document.getElementById("prefixBadge");
+  const hostCountBadge = document.getElementById("hostCountBadge");
   const errorBox = document.getElementById("subnetError");
   const noteBox = document.getElementById("subnetNote");
   const resultsBox = document.getElementById("subnetResults");
 
   const kpiNetwork = document.getElementById("kpiNetwork");
   const kpiCidr = document.getElementById("kpiCidr");
+  const kpiScope = document.getElementById("kpiScope");
   const kpiBroadcast = document.getElementById("kpiBroadcast");
   const kpiWildcard = document.getElementById("kpiWildcard");
+  const kpiFirstHost = document.getElementById("kpiFirstHost");
+  const kpiLastHost = document.getElementById("kpiLastHost");
   const kpiRange = document.getElementById("kpiRange");
   const kpiMask = document.getElementById("kpiMask");
   const kpiUsableHosts = document.getElementById("kpiUsableHosts");
   const kpiTotalHosts = document.getElementById("kpiTotalHosts");
+  const kpiBitSplit = document.getElementById("kpiBitSplit");
 
   const metaList = document.getElementById("subnetMetaList");
   const mathStepsList = document.getElementById("subnetMathSteps");
@@ -28,6 +33,7 @@
   const containsForm = document.getElementById("containsForm");
   const containsIpInput = document.getElementById("containsIpInput");
   const containsResult = document.getElementById("containsResult");
+  const footerCliText = document.getElementById("footerCliText");
 
   let activeCidr = "192.168.1.0/24";
 
@@ -41,44 +47,74 @@
     errorBox.classList.remove("hidden");
   }
 
-  function renderBinaryRow(label, bitString, decimalText, prefix) {
+  function renderRegisterHeader() {
+    const headerRow = document.createElement("div");
+    headerRow.className = "reg-row reg-header-row";
+
+    const lbl = document.createElement("span");
+    lbl.className = "reg-label";
+    lbl.textContent = "REGISTER";
+    headerRow.appendChild(lbl);
+
+    const octets = document.createElement("div");
+    octets.className = "reg-octets";
+    for (let o = 0; o < 4; o += 1) {
+      const startBit = String(o * 8).padStart(2, "0");
+      const endBit = String(o * 8 + 7).padStart(2, "0");
+      const cell = document.createElement("div");
+      cell.className = "reg-octet-head";
+      const left = document.createElement("span");
+      left.textContent = `OCTET ${o + 1}`;
+      const right = document.createElement("span");
+      right.textContent = `b${startBit}..b${endBit}`;
+      cell.appendChild(left);
+      cell.appendChild(right);
+      octets.appendChild(cell);
+    }
+    headerRow.appendChild(octets);
+
+    const decHead = document.createElement("span");
+    decHead.className = "reg-label";
+    decHead.style.textAlign = "right";
+    decHead.textContent = "DOTTED DEC";
+    headerRow.appendChild(decHead);
+
+    return headerRow;
+  }
+
+  function renderRegisterRow(label, bitString, decimalText, prefix) {
     const row = document.createElement("div");
-    row.className = "binary-row";
+    row.className = "reg-row";
 
     const labelEl = document.createElement("span");
-    labelEl.className = "binary-row-label";
+    labelEl.className = "reg-label";
     labelEl.textContent = label;
     row.appendChild(labelEl);
 
     const octetsWrap = document.createElement("div");
-    octetsWrap.className = "octets-wrap";
+    octetsWrap.className = "reg-octets";
 
     for (let octetIdx = 0; octetIdx < 4; octetIdx += 1) {
-      if (octetIdx > 0) {
-        const dot = document.createElement("span");
-        dot.className = "octet-dot";
-        dot.textContent = ".";
-        octetsWrap.appendChild(dot);
-      }
-      const group = document.createElement("div");
-      group.className = "octet-group";
+      const octetEl = document.createElement("div");
+      octetEl.className = "reg-octet";
       for (let bitInOctet = 0; bitInOctet < 8; bitInOctet += 1) {
         const globalBit = octetIdx * 8 + bitInOctet;
-        const cell = document.createElement("span");
+        const box = document.createElement("span");
         const isNetBit = globalBit < prefix;
-        cell.className = `bit-cell ${isNetBit ? "bit-net" : "bit-host"}`;
-        if (globalBit + 1 === prefix && prefix > 0 && prefix < 32 && bitInOctet !== 7) {
-          cell.classList.add("bit-boundary");
+        box.className = `bit-box ${isNetBit ? "bit-net" : "bit-host"}`;
+        if (globalBit + 1 === prefix && prefix > 0 && prefix < 32) {
+          box.classList.add("bit-cut");
         }
-        cell.textContent = bitString[globalBit] || "0";
-        group.appendChild(cell);
+        box.title = `Bit ${globalBit} (${isNetBit ? "Network" : "Host"})`;
+        box.textContent = bitString[globalBit] || "0";
+        octetEl.appendChild(box);
       }
-      octetsWrap.appendChild(group);
+      octetsWrap.appendChild(octetEl);
     }
     row.appendChild(octetsWrap);
 
     const decEl = document.createElement("span");
-    decEl.className = "binary-row-dec";
+    decEl.className = "reg-dec";
     decEl.textContent = decimalText;
     row.appendChild(decEl);
 
@@ -93,6 +129,11 @@
 
     prefixSlider.value = String(data.prefix);
     prefixBadge.textContent = `/${data.prefix} · ${data.subnet_mask}`;
+    hostCountBadge.textContent = `${data.usable_hosts.toLocaleString()} USABLE HOSTS`;
+
+    if (footerCliText) {
+      footerCliText.textContent = `python cli.py subnet ${data.input_ip}/${data.prefix} --binary`;
+    }
 
     if (data.special_note) {
       noteBox.textContent = data.special_note;
@@ -101,29 +142,32 @@
       noteBox.classList.add("hidden");
     }
 
+    // Topology diagram & telemetry strip
+    kpiCidr.textContent = data.cidr;
+    kpiScope.textContent = data.scope;
     kpiNetwork.textContent = data.network_address;
-    kpiCidr.textContent = `CIDR: ${data.cidr}`;
     kpiBroadcast.textContent = data.broadcast_address;
-    kpiWildcard.textContent = `Wildcard: ${data.wildcard_mask}`;
+    kpiFirstHost.textContent = data.first_usable;
+    kpiLastHost.textContent = data.last_usable;
     kpiRange.textContent = data.usable_range;
-    kpiMask.textContent = `Mask: ${data.subnet_mask}`;
     kpiUsableHosts.textContent = data.usable_hosts.toLocaleString();
-    kpiTotalHosts.textContent = `Total IPs: ${data.total_addresses.toLocaleString()}`;
+    kpiMask.textContent = `${data.subnet_mask} (/${data.prefix})`;
+    kpiWildcard.textContent = data.wildcard_mask;
+    kpiTotalHosts.textContent = data.total_addresses.toLocaleString();
+    kpiBitSplit.textContent = `${data.prefix} NET / ${data.host_bits} HOST`;
 
-    // Technical properties list
+    // Technical spec sheet
     metaList.innerHTML = "";
     const metaEntries = [
-      ["Input IP", data.input_ip],
+      ["Input IPv4", data.input_ip],
       ["Normalized CIDR", data.cidr],
-      ["Subnet Mask", `${data.subnet_mask} (/${data.prefix})`],
-      ["Wildcard Mask", data.wildcard_mask],
-      ["First Usable Host", data.first_usable],
-      ["Last Usable Host", data.last_usable],
       ["IP Class", data.ip_class],
-      ["Address Scope", data.scope],
-      ["Network / Host Bits", `${data.prefix} net / ${data.host_bits} host`],
-      ["Hex (IP / Network)", `${data.ip_hex} / ${data.network_hex}`],
-      ["32-bit Integer", data.ip_integer.toLocaleString()],
+      ["RFC Scope", data.scope],
+      ["Subnet Mask", data.subnet_mask],
+      ["Wildcard Mask", data.wildcard_mask],
+      ["Hex (IP)", data.ip_hex],
+      ["Hex (Network)", data.network_hex],
+      ["32-Bit Unsigned Int", data.ip_integer.toLocaleString()],
     ];
     metaEntries.forEach(([key, value]) => {
       const dt = document.createElement("dt");
@@ -134,44 +178,46 @@
       metaList.appendChild(dd);
     });
 
-    // Math breakdown
+    // Bitwise derivation ledger
     mathStepsList.innerHTML = "";
     data.math_steps.forEach((step) => {
       const li = document.createElement("li");
-      li.className = "math-step";
+      li.className = "math-row";
 
-      const title = document.createElement("span");
-      title.className = "math-step-title";
-      title.textContent = step.step;
+      const name = document.createElement("span");
+      name.className = "math-step-name";
+      name.textContent = step.step;
 
-      const formula = document.createElement("span");
-      formula.className = "math-step-formula";
-      formula.textContent = step.formula;
+      const eq = document.createElement("span");
+      eq.className = "math-step-eq";
+      eq.textContent = step.formula;
 
-      const result = document.createElement("span");
-      result.className = "math-step-result";
-      result.textContent = `= ${step.result}`;
+      const out = document.createElement("span");
+      out.className = "math-step-out";
+      out.textContent = step.result;
 
-      li.appendChild(title);
-      li.appendChild(formula);
-      li.appendChild(result);
+      li.appendChild(name);
+      li.appendChild(eq);
+      li.appendChild(out);
       mathStepsList.appendChild(li);
     });
 
-    // Binary bit visualizer
+    // RFC 32-Bit Register Matrix
     legendNetBits.textContent = String(data.prefix);
     legendHostBits.textContent = String(data.host_bits);
     binaryGrid.innerHTML = "";
+    binaryGrid.appendChild(renderRegisterHeader());
+
     const bin = data.binary;
     const rows = [
-      ["IP Address", bin.ip_bits, data.input_ip],
+      ["IPv4 Input", bin.ip_bits, data.input_ip],
       ["Subnet Mask", bin.mask_bits, data.subnet_mask],
-      ["Wildcard Mask", bin.wildcard_bits, data.wildcard_mask],
+      ["Wildcard", bin.wildcard_bits, data.wildcard_mask],
       ["Network ID", bin.network_bits, data.network_address],
       ["Broadcast", bin.broadcast_bits, data.broadcast_address],
     ];
     rows.forEach(([label, bits, dec]) => {
-      binaryGrid.appendChild(renderBinaryRow(label, bits, dec, data.prefix));
+      binaryGrid.appendChild(renderRegisterRow(label, bits, dec, data.prefix));
     });
 
     containsResult.classList.add("hidden");
@@ -195,7 +241,6 @@
     runCalculation();
   });
 
-  // Live slider sync
   prefixSlider.addEventListener("input", () => {
     const newPrefix = prefixSlider.value;
     const raw = targetInput.value.trim();
@@ -205,7 +250,6 @@
     runCalculation();
   });
 
-  // Preset buttons
   document.querySelectorAll("[data-subnet-preset]").forEach((btn) => {
     btn.addEventListener("click", () => {
       targetInput.value = btn.dataset.subnetPreset;
@@ -214,7 +258,6 @@
     });
   });
 
-  // IP Membership check
   containsForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     try {
@@ -222,24 +265,22 @@
         cidr: activeCidr,
         ip: containsIpInput.value.trim(),
       });
-      containsResult.className = `contains-result ${data.belongs ? "contains-yes" : "contains-no"}`;
+      containsResult.className = `probe-output ${data.belongs ? "probe-yes" : "probe-no"}`;
       containsResult.innerHTML = "";
       const verdict = document.createElement("strong");
       verdict.textContent = data.belongs
-        ? `✓ ${data.candidate_ip} belongs to ${data.cidr}`
-        : `✕ ${data.candidate_ip} is outside ${data.cidr}`;
+        ? `MATCH // ${data.candidate_ip} ∈ ${data.cidr}`
+        : `OUTSIDE // ${data.candidate_ip} ∉ ${data.cidr}`;
       const role = document.createElement("span");
-      role.className = "mono";
       role.textContent = data.role;
       containsResult.appendChild(verdict);
       containsResult.appendChild(role);
     } catch (err) {
-      containsResult.className = "contains-result contains-no";
+      containsResult.className = "probe-output probe-no";
       containsResult.textContent = err.message;
     }
   });
 
-  // Allow Reference tab to load a prefix into Subnet Calculator
   window.NetKit.loadPrefixIntoCalculator = (prefixNum) => {
     const raw = targetInput.value.trim();
     const baseIp = raw.split("/")[0].split(/\s+/)[0] || "192.168.1.10";
@@ -249,6 +290,5 @@
     runCalculation();
   };
 
-  // Initial calculation on load
   runCalculation();
 })();

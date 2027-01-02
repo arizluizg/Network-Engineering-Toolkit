@@ -1,143 +1,211 @@
-<section id="tab-subnet" class="tab-panel active" aria-label="IPv4 Subnet Calculator">
-  <div class="card">
-    <form id="subnetForm" class="form-stack">
-      <div class="input-row">
-        <div class="field field-grow">
-          <label for="subnetInput">IPv4 Address / CIDR Block</label>
+<section id="tab-subnet" class="tab-panel active" aria-label="IPv4 Subnet Analyzer">
+  <!-- Command Strip -->
+  <div class="panel command-panel">
+    <form id="subnetForm" class="command-form">
+      <div class="command-grid">
+        <div class="field field-primary">
+          <label for="subnetInput">TARGET IPv4 / CIDR BLOCK</label>
           <input
             id="subnetInput"
             name="target"
             type="text"
-            class="mono-input"
+            class="hero-input mono"
             value="192.168.1.10/24"
-            placeholder="e.g. 192.168.1.10/24 or 10.0.5.12"
+            placeholder="192.168.1.10/24"
             autocomplete="off"
             required
           />
         </div>
+
         <div class="field field-mask">
-          <label for="subnetMaskInput">Optional Mask / Prefix</label>
+          <label for="subnetMaskInput">OPTIONAL DOTTED MASK</label>
           <input
             id="subnetMaskInput"
             name="mask"
             type="text"
-            class="mono-input"
-            placeholder="255.255.255.0 or /24"
+            class="mono"
+            placeholder="255.255.255.0"
             autocomplete="off"
           />
         </div>
-        <div class="field field-submit">
+
+        <div class="field field-action">
           <label>&nbsp;</label>
-          <button type="submit" class="btn btn-primary">Calculate</button>
+          <button type="submit" class="btn btn-primary">ANALYZE</button>
         </div>
       </div>
 
-      <div class="slider-row">
-        <div class="slider-header">
-          <label for="prefixSlider">Interactive Prefix Length</label>
-          <span id="prefixBadge" class="badge badge-cyan">/24 · 255.255.255.0</span>
+      <!-- Precision Prefix Ruler -->
+      <div class="prefix-ruler">
+        <div class="ruler-top">
+          <label for="prefixSlider" class="ruler-label">PREFIX BIT BOUNDARY</label>
+          <div class="ruler-readout mono">
+            <span id="prefixBadge" class="tag tag-cobalt">/24 · 255.255.255.0</span>
+            <span id="hostCountBadge" class="tag tag-gold">254 USABLE HOSTS</span>
+          </div>
         </div>
         <input id="prefixSlider" type="range" min="0" max="32" value="24" />
-        <div class="slider-ticks mono">
-          <span>/0</span><span>/8</span><span>/16</span><span>/24</span><span>/30</span><span>/32</span>
+        <div class="ruler-scale mono">
+          <span>/0</span>
+          <span>/8 · CLASS A</span>
+          <span>/16 · CLASS B</span>
+          <span>/24 · CLASS C</span>
+          <span>/30</span>
+          <span>/32</span>
         </div>
       </div>
 
-      <div class="preset-bar">
-        <span class="preset-label">Presets:</span>
-        <button type="button" class="chip" data-subnet-preset="192.168.1.10/24">Home LAN /24</button>
-        <button type="button" class="chip" data-subnet-preset="10.24.0.15/16">Enterprise /16</button>
-        <button type="button" class="chip" data-subnet-preset="172.16.45.200/26">Dept VLAN /26</button>
-        <button type="button" class="chip" data-subnet-preset="198.51.100.1/30">P2P Link /30</button>
-        <button type="button" class="chip" data-subnet-preset="198.51.100.0/31">RFC 3021 /31</button>
-        <button type="button" class="chip" data-subnet-preset="8.8.8.8/32">Host Route /32</button>
+      <div class="preset-strip">
+        <span class="strip-label mono">QUICK LOAD:</span>
+        <button type="button" class="preset-btn mono" data-subnet-preset="192.168.1.10/24">192.168.1.10/24</button>
+        <button type="button" class="preset-btn mono" data-subnet-preset="10.24.0.15/16">10.24.0.15/16</button>
+        <button type="button" class="preset-btn mono" data-subnet-preset="172.16.45.200/26">172.16.45.200/26</button>
+        <button type="button" class="preset-btn mono" data-subnet-preset="198.51.100.1/30">198.51.100.1/30 (P2P)</button>
+        <button type="button" class="preset-btn mono" data-subnet-preset="198.51.100.0/31">198.51.100.0/31 (RFC3021)</button>
+        <button type="button" class="preset-btn mono" data-subnet-preset="8.8.8.8/32">8.8.8.8/32 (HOST)</button>
       </div>
     </form>
 
-    <div id="subnetError" class="alert alert-error hidden" role="alert"></div>
-    <div id="subnetNote" class="alert alert-info hidden" role="status"></div>
+    <div id="subnetError" class="notice notice-error hidden" role="alert"></div>
+    <div id="subnetNote" class="notice notice-gold hidden" role="status"></div>
   </div>
 
-  <!-- KPI Cards -->
-  <div id="subnetResults" class="results-stack">
-    <div class="kpi-grid">
-      <div class="kpi-card">
-        <span class="kpi-label">Network Address</span>
-        <div class="kpi-value-row">
-          <span id="kpiNetwork" class="kpi-value mono">—</span>
-          <button type="button" class="copy-btn" data-copy-target="kpiNetwork" title="Copy">⧉</button>
+  <div id="subnetResults" class="stack">
+    <!-- Address Space Topology Diagram (replaces generic 4 KPI boxes) -->
+    <div class="panel topology-panel">
+      <div class="panel-head">
+        <div class="panel-head-left">
+          <span class="section-code mono">A1</span>
+          <h2 class="panel-title">ADDRESS SPACE TOPOLOGY</h2>
         </div>
-        <span id="kpiCidr" class="kpi-sub mono">—</span>
+        <div class="topology-badges mono">
+          <span id="kpiCidr" class="tag tag-cobalt">192.168.1.0/24</span>
+          <span id="kpiScope" class="tag tag-outline">Private (RFC 1918)</span>
+        </div>
       </div>
 
-      <div class="kpi-card">
-        <span class="kpi-label">Broadcast Address</span>
-        <div class="kpi-value-row">
-          <span id="kpiBroadcast" class="kpi-value mono">—</span>
-          <button type="button" class="copy-btn" data-copy-target="kpiBroadcast" title="Copy">⧉</button>
+      <div class="topology-rail">
+        <div class="topo-node topo-network">
+          <div class="topo-node-head">
+            <span class="topo-role mono">NETWORK ID</span>
+            <button type="button" class="copy-mini mono" data-copy-target="kpiNetwork" title="Copy Network Address">COPY</button>
+          </div>
+          <div id="kpiNetwork" class="topo-ip mono">—</div>
+          <div class="topo-sub mono">First address (reserved)</div>
         </div>
-        <span id="kpiWildcard" class="kpi-sub mono">Wildcard: —</span>
+
+        <div class="topo-span">
+          <div class="topo-span-bar">
+            <span class="topo-arrow">◄</span>
+            <div class="topo-span-center">
+              <span id="kpiUsableHosts" class="topo-host-count mono">254</span>
+              <span class="topo-host-label mono">USABLE HOSTS</span>
+            </div>
+            <span class="topo-arrow">►</span>
+          </div>
+          <div class="topo-range-row">
+            <div class="topo-endpoint">
+              <span class="topo-mini-label mono">FIRST HOST</span>
+              <span id="kpiFirstHost" class="topo-mini-ip mono">—</span>
+            </div>
+            <button type="button" class="copy-mini mono" data-copy-target="kpiRange" title="Copy Usable Range">COPY RANGE</button>
+            <span id="kpiRange" class="hidden">—</span>
+            <div class="topo-endpoint topo-endpoint-right">
+              <span class="topo-mini-label mono">LAST HOST</span>
+              <span id="kpiLastHost" class="topo-mini-ip mono">—</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="topo-node topo-broadcast">
+          <div class="topo-node-head">
+            <span class="topo-role mono">BROADCAST</span>
+            <button type="button" class="copy-mini mono" data-copy-target="kpiBroadcast" title="Copy Broadcast Address">COPY</button>
+          </div>
+          <div id="kpiBroadcast" class="topo-ip mono">—</div>
+          <div class="topo-sub mono">Last address (all host bits 1)</div>
+        </div>
       </div>
 
-      <div class="kpi-card">
-        <span class="kpi-label">Usable Host Range</span>
-        <div class="kpi-value-row">
-          <span id="kpiRange" class="kpi-value kpi-value-sm mono">—</span>
-          <button type="button" class="copy-btn" data-copy-target="kpiRange" title="Copy">⧉</button>
+      <div class="telemetry-strip mono">
+        <div class="tele-cell">
+          <span class="tele-key">SUBNET MASK</span>
+          <span id="kpiMask" class="tele-val">—</span>
         </div>
-        <span id="kpiMask" class="kpi-sub mono">Mask: —</span>
-      </div>
-
-      <div class="kpi-card">
-        <span class="kpi-label">Usable Hosts</span>
-        <div class="kpi-value-row">
-          <span id="kpiUsableHosts" class="kpi-value mono">—</span>
+        <div class="tele-cell">
+          <span class="tele-key">WILDCARD MASK</span>
+          <span id="kpiWildcard" class="tele-val">—</span>
         </div>
-        <span id="kpiTotalHosts" class="kpi-sub mono">Total IPs: —</span>
+        <div class="tele-cell">
+          <span class="tele-key">TOTAL IPs</span>
+          <span id="kpiTotalHosts" class="tele-val">—</span>
+        </div>
+        <div class="tele-cell">
+          <span class="tele-key">BIT ALLOCATION</span>
+          <span id="kpiBitSplit" class="tele-val">—</span>
+        </div>
       </div>
     </div>
 
-    <div class="two-col-grid">
-      <!-- Technical Metadata -->
-      <div class="card">
-        <h2 class="card-title">Subnet Properties</h2>
-        <dl class="kv-list" id="subnetMetaList"></dl>
-      </div>
-
-      <!-- Bitwise Math Breakdown -->
-      <div class="card">
-        <h2 class="card-title">Step-by-Step Bitwise Math</h2>
-        <ol class="math-steps" id="subnetMathSteps"></ol>
-      </div>
-    </div>
-
-    <!-- 32-Bit Binary Bit Visualizer -->
-    <div class="card">
-      <div class="card-header-row">
-        <h2 class="card-title">32-Bit Binary Visualizer</h2>
-        <div class="bit-legend">
-          <span class="legend-item"><i class="dot dot-net"></i> Network Bits (<span id="legendNetBits">24</span>)</span>
-          <span class="legend-item"><i class="dot dot-host"></i> Host Bits (<span id="legendHostBits">8</span>)</span>
+    <!-- RFC-Style 32-Bit Register Matrix -->
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-head-left">
+          <span class="section-code mono">A2</span>
+          <h2 class="panel-title">32-BIT REGISTER DIAGRAM</h2>
+        </div>
+        <div class="bit-legend mono">
+          <span class="legend-chip"><i class="swatch swatch-net"></i> NETWORK (<span id="legendNetBits">24</span>b)</span>
+          <span class="legend-chip"><i class="swatch swatch-host"></i> HOST (<span id="legendHostBits">8</span>b)</span>
         </div>
       </div>
-      <div id="binaryGrid" class="binary-grid"></div>
+      <div id="binaryGrid" class="register-matrix"></div>
     </div>
 
-    <!-- IP-in-Subnet Membership Tester -->
-    <div class="card">
-      <h2 class="card-title">IP Membership Check</h2>
-      <p class="muted-text">Test whether any IPv4 address falls inside the active subnet (<span id="activeCidrLabel" class="mono">192.168.1.0/24</span>).</p>
-      <form id="containsForm" class="inline-form">
-        <input
-          id="containsIpInput"
-          type="text"
-          class="mono-input"
-          placeholder="Enter IPv4 to test (e.g. 192.168.1.145)"
-          required
-        />
-        <button type="submit" class="btn btn-secondary">Check Membership</button>
-      </form>
-      <div id="containsResult" class="contains-result hidden"></div>
+    <!-- Asymmetric Engineering Ledger: Bitwise Math + Spec Sheet & Probe -->
+    <div class="asymmetric-grid">
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-head-left">
+            <span class="section-code mono">A3</span>
+            <h2 class="panel-title">BITWISE DERIVATION LOG</h2>
+          </div>
+        </div>
+        <ol class="math-ledger" id="subnetMathSteps"></ol>
+      </div>
+
+      <div class="stack">
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-head-left">
+              <span class="section-code mono">A4</span>
+              <h2 class="panel-title">PREFIX SPECIFICATION</h2>
+            </div>
+          </div>
+          <dl class="spec-sheet" id="subnetMetaList"></dl>
+        </div>
+
+        <div class="panel probe-panel">
+          <div class="panel-head">
+            <div class="panel-head-left">
+              <span class="section-code mono">A5</span>
+              <h2 class="panel-title">MEMBERSHIP PROBE</h2>
+            </div>
+            <span id="activeCidrLabel" class="tag tag-outline mono">192.168.1.0/24</span>
+          </div>
+          <form id="containsForm" class="probe-form">
+            <input
+              id="containsIpInput"
+              type="text"
+              class="mono"
+              placeholder="Test IPv4 e.g. 192.168.1.145"
+              required
+            />
+            <button type="submit" class="btn btn-secondary">TEST IP</button>
+          </form>
+          <div id="containsResult" class="probe-output hidden"></div>
+        </div>
+      </div>
     </div>
   </div>
 </section>

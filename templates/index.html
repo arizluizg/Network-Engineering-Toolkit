@@ -1,48 +1,33 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Network Engineering Toolkit — Subnet Calculator, VLSM &amp; Port Scanner</title>
+  <title>Network Engineering Toolkit — IPv4 Subnet Analyzer, VLSM &amp; Port Scanner</title>
   <link rel="icon" type="image/png" href="{{ url_for('static', filename='logo.png') }}" />
   <link rel="apple-touch-icon" href="{{ url_for('static', filename='logo.png') }}" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
     rel="stylesheet"
   />
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
 </head>
 <body>
-  <div class="app-shell">
-    {% include "sidebar.html" %}
+  <div class="workbench">
+    {% include "header.html" %}
 
-    <main class="main-content">
-      <header class="topbar">
-        <div class="topbar-left">
-          <button
-            id="mobileMenuBtn"
-            class="icon-btn mobile-only"
-            type="button"
-            aria-label="Toggle navigation menu"
-          >
-            ☰
-          </button>
-          <div>
-            <h1 id="pageTitle" class="page-title">IPv4 Subnet Calculator</h1>
-            <p id="pageSubtitle" class="page-subtitle">
-              Compute network ranges, broadcast addresses, wildcard masks, usable hosts &amp; 32-bit binary math
-            </p>
-          </div>
+    <main class="workspace">
+      <div class="module-intro">
+        <div class="module-intro-left">
+          <span id="moduleIndex" class="module-code mono">MOD // 01</span>
+          <h1 id="pageTitle" class="page-title">IPv4 Subnet &amp; CIDR Analyzer</h1>
         </div>
-        <div class="topbar-actions">
-          <button id="themeToggleBtn" class="btn btn-ghost" type="button" title="Switch light/dark theme">
-            <span id="themeIcon">☀️</span>
-            <span id="themeLabel">Light</span>
-          </button>
-        </div>
-      </header>
+        <p id="pageSubtitle" class="page-subtitle">
+          32-bit bitwise network decomposition, address-space topology, wildcard masks &amp; host verification
+        </p>
+      </div>
 
       <div class="tab-container">
         {% include "toolkit/subnet.html" %}
@@ -51,6 +36,32 @@
         {% include "toolkit/reference.html" %}
       </div>
     </main>
+
+    <footer class="workbench-footer">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <img
+            src="{{ url_for('static', filename='logo.png') }}"
+            alt="ALG Logo"
+            class="footer-logo"
+            width="20"
+            height="20"
+          />
+          <span><strong>NetKit</strong> · Built by <a href="https://github.com/arizluizg/Network-Engineering-Toolkit" target="_blank" rel="noopener noreferrer">arizluizg</a></span>
+        </div>
+
+        <button
+          type="button"
+          id="footerCliBtn"
+          class="cli-copy-pill mono"
+          title="Click to copy CLI command"
+        >
+          <span class="cli-prompt">$</span>
+          <span id="footerCliText">python cli.py subnet 192.168.1.10/24 --binary</span>
+          <span class="cli-copy-tag">COPY</span>
+        </button>
+      </div>
+    </footer>
   </div>
 
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>

@@ -1,39 +1,39 @@
 <section id="tab-scanner" class="tab-panel" aria-label="TCP Port Scanner">
-  <div class="alert alert-warn">
-    <strong>Authorized Use Only:</strong> Run TCP port scans only against <code>127.0.0.1</code> (localhost) or
-    hosts and networks you own or have explicit permission to test. Web scans are capped at
-    <code>{{ max_web_ports }}</code> ports per request.
+  <div class="notice notice-gold">
+    <strong class="mono">AUTHORIZED USE NOTICE //</strong> Run TCP probes only against <code>127.0.0.1</code>
+    (localhost) or hosts/networks you own or have explicit permission to test. Web scans are capped at
+    <code>{{ max_web_ports }}</code> ports per run.
   </div>
 
-  <div class="card">
-    <form id="scannerForm" class="form-stack">
-      <div class="input-row">
-        <div class="field field-grow">
-          <label for="scanTarget">Target Hostname or IPv4</label>
+  <div class="panel command-panel">
+    <form id="scannerForm" class="command-form">
+      <div class="command-grid scanner-grid">
+        <div class="field field-primary">
+          <label for="scanTarget">TARGET HOST / IPv4</label>
           <input
             id="scanTarget"
             type="text"
-            class="mono-input"
+            class="hero-input mono"
             value="127.0.0.1"
-            placeholder="e.g. 127.0.0.1 or localhost"
+            placeholder="127.0.0.1 or localhost"
             autocomplete="off"
             required
           />
         </div>
-        <div class="field field-grow">
-          <label for="scanPorts">Ports or Preset</label>
+        <div class="field field-primary">
+          <label for="scanPorts">PORT SPEC OR PRESET</label>
           <input
             id="scanPorts"
             type="text"
-            class="mono-input"
+            class="hero-input mono"
             value="common"
-            placeholder="e.g. common, 22,80,443,5000-5010"
+            placeholder="common, 22,80,443,5000-5010"
             autocomplete="off"
             required
           />
         </div>
-        <div class="field field-sm">
-          <label for="scanTimeout">Timeout (s)</label>
+        <div class="field field-xs">
+          <label for="scanTimeout">TIMEOUT (S)</label>
           <input
             id="scanTimeout"
             type="number"
@@ -41,87 +41,95 @@
             min="0.05"
             max="3.0"
             value="0.4"
-            class="mono-input"
+            class="mono"
           />
         </div>
-        <div class="field field-submit">
+        <div class="field field-action">
           <label>&nbsp;</label>
-          <button type="submit" id="scanSubmitBtn" class="btn btn-primary">Run Scan</button>
+          <button type="submit" id="scanSubmitBtn" class="btn btn-primary">INITIATE SCAN</button>
         </div>
       </div>
 
-      <div class="scanner-options-row">
-        <div class="preset-bar">
-          <span class="preset-label">Presets:</span>
-          <button type="button" class="chip" data-port-preset="common">Common (26)</button>
-          <button type="button" class="chip" data-port-preset="web">Web / Dev (12)</button>
-          <button type="button" class="chip" data-port-preset="database">Databases (7)</button>
-          <button type="button" class="chip" data-port-preset="admin">Admin / Infra (11)</button>
-          <button type="button" class="chip" data-port-preset="1-100">Ports 1-100</button>
+      <div class="scanner-controls-footer">
+        <div class="preset-strip">
+          <span class="strip-label mono">PROFILES:</span>
+          <button type="button" class="preset-btn mono" data-port-preset="common">COMMON (26)</button>
+          <button type="button" class="preset-btn mono" data-port-preset="web">WEB / DEV (12)</button>
+          <button type="button" class="preset-btn mono" data-port-preset="database">DATABASE (7)</button>
+          <button type="button" class="preset-btn mono" data-port-preset="admin">ADMIN (11)</button>
+          <button type="button" class="preset-btn mono" data-port-preset="1-100">1-100</button>
         </div>
-        <div class="scanner-toggles">
-          <label class="checkbox-label">
+
+        <div class="toggle-group">
+          <label class="toggle-check mono">
             <input id="scanBanner" type="checkbox" />
-            <span>Grab service banners</span>
+            <span>BANNER GRAB</span>
           </label>
-          <label class="checkbox-label">
+          <label class="toggle-check mono">
             <input id="scanIncludeClosed" type="checkbox" />
-            <span>Show closed/filtered</span>
+            <span>SHOW CLOSED / FILTERED</span>
           </label>
         </div>
       </div>
     </form>
 
-    <div id="scanError" class="alert alert-error hidden" role="alert"></div>
+    <div id="scanError" class="notice notice-error hidden" role="alert"></div>
   </div>
 
-  <div id="scanLoading" class="card loading-card hidden">
-    <div class="spinner" aria-hidden="true"></div>
-    <span>Scanning TCP ports concurrently...</span>
+  <div id="scanLoading" class="panel loading-panel hidden">
+    <div class="pulse-bar" aria-hidden="true"></div>
+    <span class="mono">PROBING TCP PORTS CONCURRENTLY...</span>
   </div>
 
-  <div id="scanResults" class="results-stack hidden">
-    <div class="kpi-grid">
-      <div class="kpi-card">
-        <span class="kpi-label">Resolved Target</span>
-        <span id="scanKpiIp" class="kpi-value mono">—</span>
-        <span id="scanKpiHost" class="kpi-sub mono">—</span>
-      </div>
-      <div class="kpi-card">
-        <span class="kpi-label">Open Ports</span>
-        <span id="scanKpiOpen" class="kpi-value mono text-emerald">0</span>
-        <span id="scanKpiClosed" class="kpi-sub mono">Closed/Filtered: 0</span>
-      </div>
-      <div class="kpi-card">
-        <span class="kpi-label">Ports Scanned</span>
-        <span id="scanKpiTotal" class="kpi-value mono">0</span>
-        <span id="scanKpiTimeout" class="kpi-sub mono">Timeout: —</span>
-      </div>
-      <div class="kpi-card">
-        <span class="kpi-label">Scan Duration</span>
-        <span id="scanKpiDuration" class="kpi-value mono">0s</span>
-        <span class="kpi-sub">Multi-threaded TCP connect</span>
+  <div id="scanResults" class="stack hidden">
+    <div class="panel telemetry-only-panel">
+      <div class="telemetry-strip telemetry-strip-4 mono">
+        <div class="tele-cell">
+          <span class="tele-key">RESOLVED TARGET</span>
+          <span id="scanKpiIp" class="tele-val">—</span>
+          <span id="scanKpiHost" class="tele-sub">—</span>
+        </div>
+        <div class="tele-cell">
+          <span class="tele-key">OPEN PORTS</span>
+          <span id="scanKpiOpen" class="tele-val text-open">0</span>
+          <span id="scanKpiClosed" class="tele-sub">Closed: 0 · Filtered: 0</span>
+        </div>
+        <div class="tele-cell">
+          <span class="tele-key">PORTS SCANNED</span>
+          <span id="scanKpiTotal" class="tele-val">0</span>
+          <span id="scanKpiTimeout" class="tele-sub">Timeout: —</span>
+        </div>
+        <div class="tele-cell">
+          <span class="tele-key">ELAPSED TIME</span>
+          <span id="scanKpiDuration" class="tele-val">0s</span>
+          <span class="tele-sub">Concurrent TCP connect</span>
+        </div>
       </div>
     </div>
 
-    <div class="card">
-      <div class="card-header-row">
-        <h2 class="card-title">Discovered Ports</h2>
-        <button type="button" id="exportScanCsvBtn" class="btn btn-ghost btn-sm">Export CSV</button>
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-head-left">
+          <span class="section-code mono">C1</span>
+          <h2 class="panel-title">DISCOVERED ENDPOINTS</h2>
+        </div>
+        <button type="button" id="exportScanCsvBtn" class="btn btn-ghost btn-sm mono">EXPORT CSV</button>
       </div>
-      <div id="scanEmptyState" class="empty-state hidden">
-        No open TCP ports responded in the selected range. Try scanning <code>127.0.0.1</code> with
-        <code>web</code> or port <code>5000</code> (this app's server port!).
+
+      <div id="scanEmptyState" class="empty-box hidden">
+        No open TCP ports responded in this range. Try scanning <code>127.0.0.1</code> with <code>web</code> or port
+        <code>5000</code> (this app's server port).
       </div>
+
       <div id="scanTableWrap" class="table-wrap">
-        <table class="data-table">
+        <table class="spec-table">
           <thead>
             <tr>
-              <th>Port</th>
-              <th>State</th>
-              <th>Service</th>
-              <th>Latency</th>
-              <th>Details / Banner</th>
+              <th>PORT</th>
+              <th>STATE</th>
+              <th>SERVICE</th>
+              <th>LATENCY</th>
+              <th>BANNER / PROTOCOL DETAIL</th>
             </tr>
           </thead>
           <tbody id="scanTableBody"></tbody>

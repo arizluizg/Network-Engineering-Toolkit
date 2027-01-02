@@ -1,4 +1,4 @@
-/* CIDR Quick Reference (/0 - /32) tab */
+/* Module 04 — IPv4 CIDR Reference Matrix (/0 - /32) */
 (() => {
   const searchInput = document.getElementById("refSearchInput");
   const tableBody = document.getElementById("refTableBody");
@@ -9,22 +9,39 @@
     tableBody.innerHTML = "";
     rows.forEach((row) => {
       const tr = document.createElement("tr");
-      tr.title = `Click to load ${row.prefix} in Subnet Calculator`;
+      tr.title = `Click to inspect ${row.prefix} in Module 01`;
       tr.addEventListener("click", () => {
         window.NetKit.loadPrefixIntoCalculator(row.prefix_num);
-        window.NetKit.showToast(`Loaded ${row.prefix} (${row.subnet_mask}) into Subnet Calculator`);
+        window.NetKit.showToast(`LOADED // ${row.prefix} (${row.subnet_mask})`);
       });
 
-      const cells = [
-        [row.prefix, "mono"],
+      // CIDR badge cell
+      const tdPrefix = document.createElement("td");
+      tdPrefix.className = "mono";
+      tdPrefix.style.fontWeight = "700";
+      tdPrefix.textContent = row.prefix;
+      tr.appendChild(tdPrefix);
+
+      // Visual 32-bit split micro-bar cell
+      const tdBar = document.createElement("td");
+      const bar = document.createElement("div");
+      bar.className = "split-bar";
+      bar.title = `${row.prefix_num} network bits / ${row.host_bits} host bits`;
+      const netFill = document.createElement("div");
+      netFill.className = "split-bar-net";
+      netFill.style.width = `${(row.prefix_num / 32) * 100}%`;
+      bar.appendChild(netFill);
+      tdBar.appendChild(bar);
+      tr.appendChild(tdBar);
+
+      [
         [row.subnet_mask, "mono"],
         [row.wildcard_mask, "mono"],
         [String(row.host_bits), "mono"],
         [row.total_addresses.toLocaleString(), "mono"],
         [row.usable_hosts.toLocaleString(), "mono"],
         [row.use_case || "—", ""],
-      ];
-      cells.forEach(([text, cls]) => {
+      ].forEach(([text, cls]) => {
         const td = document.createElement("td");
         if (cls) td.className = cls;
         td.textContent = text;
@@ -43,7 +60,7 @@
       loaded = true;
       renderRows(allRows);
     } catch {
-      tableBody.innerHTML = "<tr><td colspan='7'>Failed to load CIDR reference.</td></tr>";
+      tableBody.innerHTML = "<tr><td colspan='8'>Failed to load CIDR reference.</td></tr>";
     }
   }
 

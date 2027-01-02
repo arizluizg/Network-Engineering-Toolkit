@@ -1,15 +1,15 @@
-/* Shared app shell: tab switching, sidebar toggle, theme switcher, toasts & CSV export */
+/* Shared workbench shell: top module rail, Blueprint/Rack theme switcher, toasts & CSV export */
 window.NetKit = (() => {
-  const sidebar = document.getElementById("sidebar");
-  const collapseBtn = document.getElementById("collapseSidebarBtn");
-  const mobileMenuBtn = document.getElementById("mobileMenuBtn");
-  const navItems = document.querySelectorAll(".nav-item");
+  const moduleTabs = document.querySelectorAll(".module-tab");
   const tabPanels = document.querySelectorAll(".tab-panel");
+  const moduleIndex = document.getElementById("moduleIndex");
   const pageTitle = document.getElementById("pageTitle");
   const pageSubtitle = document.getElementById("pageSubtitle");
   const themeToggleBtn = document.getElementById("themeToggleBtn");
   const themeIcon = document.getElementById("themeIcon");
   const themeLabel = document.getElementById("themeLabel");
+  const footerCliBtn = document.getElementById("footerCliBtn");
+  const footerCliText = document.getElementById("footerCliText");
   const toastContainer = document.getElementById("toastContainer");
 
   function showToast(message) {
@@ -23,80 +23,68 @@ window.NetKit = (() => {
   }
 
   function switchTab(tabName) {
-    navItems.forEach((btn) => {
+    moduleTabs.forEach((btn) => {
       const isMatch = btn.dataset.tab === tabName;
       btn.classList.toggle("active", isMatch);
       if (isMatch) {
-        pageTitle.textContent = btn.dataset.title || "";
-        pageSubtitle.textContent = btn.dataset.subtitle || "";
+        if (moduleIndex) moduleIndex.textContent = btn.dataset.code || "";
+        if (pageTitle) pageTitle.textContent = btn.dataset.title || "";
+        if (pageSubtitle) pageSubtitle.textContent = btn.dataset.subtitle || "";
+        if (footerCliText && btn.dataset.cli) footerCliText.textContent = btn.dataset.cli;
       }
     });
     tabPanels.forEach((panel) => {
       panel.classList.toggle("active", panel.id === `tab-${tabName}`);
     });
-    sidebar.classList.remove("mobile-open");
     document.dispatchEvent(new CustomEvent("netkit:tab-change", { detail: { tab: tabName } }));
   }
 
-  navItems.forEach((btn) => {
+  moduleTabs.forEach((btn) => {
     btn.addEventListener("click", () => switchTab(btn.dataset.tab));
   });
 
-  if (collapseBtn) {
-    collapseBtn.addEventListener("click", () => {
-      sidebar.classList.toggle("collapsed");
-      collapseBtn.textContent = sidebar.classList.contains("collapsed") ? "⟩" : "⟨";
-    });
-  }
-
-  if (mobileMenuBtn) {
-    mobileMenuBtn.addEventListener("click", () => {
-      sidebar.classList.toggle("mobile-open");
-    });
-  }
-
-  document.addEventListener("click", (event) => {
-    if (
-      sidebar.classList.contains("mobile-open") &&
-      !sidebar.contains(event.target) &&
-      event.target !== mobileMenuBtn
-    ) {
-      sidebar.classList.remove("mobile-open");
-    }
-  });
-
-  // Theme management
+  // Theme management (Default: Blueprint Light)
   function applyTheme(theme) {
     document.documentElement.setAttribute("data-theme", theme);
-    localStorage.setItem("netkit-theme", theme);
-    if (theme === "light") {
-      themeIcon.textContent = "🌙";
-      themeLabel.textContent = "Dark";
+    localStorage.setItem("netkit-theme-v2", theme);
+    if (theme === "dark") {
+      themeIcon.textContent = "☀";
+      themeLabel.textContent = "BLUEPRINT";
     } else {
-      themeIcon.textContent = "☀️";
-      themeLabel.textContent = "Light";
+      themeIcon.textContent = "◑";
+      themeLabel.textContent = "RACK DARK";
     }
   }
 
-  applyTheme(localStorage.getItem("netkit-theme") || "dark");
+  applyTheme(localStorage.getItem("netkit-theme-v2") || "light");
   themeToggleBtn.addEventListener("click", () => {
-    const current = document.documentElement.getAttribute("data-theme") || "dark";
-    applyTheme(current === "dark" ? "light" : "dark");
+    const current = document.documentElement.getAttribute("data-theme") || "light";
+    applyTheme(current === "light" ? "dark" : "light");
   });
 
   // Copy buttons
-  document.addEventListener("click", async (event) => {
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast(`COPIED // ${text}`);
+    } catch {
+      showToast("Clipboard unavailable in this browser context");
+    }
+  }
+
+  document.addEventListener("click", (event) => {
     const btn = event.target.closest("[data-copy-target]");
     if (!btn) return;
     const targetEl = document.getElementById(btn.dataset.copyTarget);
     if (!targetEl) return;
-    try {
-      await navigator.clipboard.writeText(targetEl.textContent.trim());
-      showToast(`Copied: ${targetEl.textContent.trim()}`);
-    } catch {
-      showToast("Copy unavailable in this browser context");
-    }
+    copyText(targetEl.textContent.trim());
   });
+
+  if (footerCliBtn && footerCliText) {
+    footerCliBtn.addEventListener("click", () => {
+      copyText(footerCliText.textContent.trim());
+    });
+  }
 
   async function postJson(url, payload) {
     const response = await fetch(url, {
@@ -129,7 +117,7 @@ window.NetKit = (() => {
     link.click();
     link.remove();
     URL.revokeObjectURL(url);
-    showToast(`Exported ${filename}`);
+    showToast(`EXPORTED // ${filename}`);
   }
 
   return {

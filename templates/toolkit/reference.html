@@ -1,29 +1,33 @@
-<section id="tab-reference" class="tab-panel" aria-label="CIDR Quick Reference">
-  <div class="card">
-    <div class="card-header-row">
-      <div>
-        <h2 class="card-title">IPv4 CIDR Reference (/0 – /32)</h2>
-        <p class="muted-text">Click any row to load that prefix directly into the Subnet Calculator.</p>
+<section id="tab-reference" class="tab-panel" aria-label="IPv4 CIDR Reference Matrix">
+  <div class="panel">
+    <div class="panel-head">
+      <div class="panel-head-left">
+        <span class="section-code mono">D1</span>
+        <div>
+          <h2 class="panel-title">IPv4 CIDR DATASHEET (/0 – /32)</h2>
+          <p class="summary-line mono">Click any row to load that prefix directly into Module 01 (Subnet Analyzer).</p>
+        </div>
       </div>
       <input
         id="refSearchInput"
         type="text"
-        class="mono-input search-input"
-        placeholder="Filter e.g. /24, 255.255, P2P..."
+        class="mono search-box"
+        placeholder="Filter: /24, 255.255, P2P..."
       />
     </div>
 
     <div class="table-wrap">
-      <table class="data-table data-table-clickable">
+      <table class="spec-table spec-table-clickable">
         <thead>
           <tr>
             <th>CIDR</th>
-            <th>Subnet Mask</th>
-            <th>Wildcard Mask</th>
-            <th>Host Bits</th>
-            <th>Total IPs</th>
-            <th>Usable Hosts</th>
-            <th>Common Use Case</th>
+            <th>BIT SPLIT</th>
+            <th>SUBNET MASK</th>
+            <th>WILDCARD</th>
+            <th>HOST BITS</th>
+            <th>TOTAL IPs</th>
+            <th>USABLE HOSTS</th>
+            <th>TYPICAL USE CASE</th>
           </tr>
         </thead>
         <tbody id="refTableBody"></tbody>

@@ -1,76 +1,86 @@
-<section id="tab-vlsm" class="tab-panel" aria-label="Subnet Splitter and VLSM Planner">
-  <div class="subtab-bar">
-    <button type="button" class="subtab-btn active" data-vlsm-mode="vlsm">VLSM Planner</button>
-    <button type="button" class="subtab-btn" data-vlsm-mode="split">Equal Subnet Splitter</button>
+<section id="tab-vlsm" class="tab-panel" aria-label="VLSM Allocator and Subnet Splitter">
+  <div class="mode-switch-bar">
+    <button type="button" class="mode-pill active mono" data-vlsm-mode="vlsm">VLSM ALLOCATOR</button>
+    <button type="button" class="mode-pill mono" data-vlsm-mode="split">EQUAL SUBNET SPLITTER</button>
   </div>
 
   <!-- VLSM Mode -->
   <div id="mode-vlsm" class="mode-panel active">
-    <div class="card">
-      <form id="vlsmForm" class="form-stack">
-        <div class="input-row">
-          <div class="field field-grow">
-            <label for="vlsmBaseCidr">Base CIDR Block</label>
+    <div class="panel command-panel">
+      <form id="vlsmForm" class="command-form">
+        <div class="command-grid">
+          <div class="field field-primary">
+            <label for="vlsmBaseCidr">BASE CIDR BLOCK</label>
             <input
               id="vlsmBaseCidr"
               type="text"
-              class="mono-input"
+              class="hero-input mono"
               value="192.168.10.0/24"
-              placeholder="e.g. 192.168.10.0/24"
+              placeholder="192.168.10.0/24"
               required
             />
           </div>
-          <div class="field field-checkbox">
-            <label class="checkbox-label">
+
+          <div class="field field-check">
+            <label class="toggle-check mono">
               <input id="vlsmRfc3021" type="checkbox" />
-              <span>Allow /31 &amp; /32 (RFC 3021)</span>
+              <span>RFC 3021 (/31 &amp; /32)</span>
             </label>
           </div>
-          <div class="field field-submit">
+
+          <div class="field field-action">
             <label>&nbsp;</label>
-            <button type="submit" class="btn btn-primary">Allocate Subnets</button>
+            <button type="submit" class="btn btn-primary">ALLOCATE</button>
           </div>
         </div>
 
-        <div class="vlsm-rows-header">
-          <span class="section-label">Subnet Host Requirements (auto-sorted largest-first)</span>
-          <div class="row-actions">
-            <button type="button" id="addVlsmRowBtn" class="btn btn-ghost btn-sm">+ Add Subnet</button>
-            <button type="button" id="loadVlsmPresetBtn" class="btn btn-ghost btn-sm">Load Office Example</button>
+        <div class="rows-toolbar">
+          <span class="strip-label mono">SUBNET HOST REQUIREMENTS (PACKED LARGEST-FIRST)</span>
+          <div class="toolbar-btns">
+            <button type="button" id="addVlsmRowBtn" class="btn btn-ghost btn-sm mono">+ ADD ROW</button>
+            <button type="button" id="loadVlsmPresetBtn" class="btn btn-ghost btn-sm mono">LOAD OFFICE PLAN</button>
           </div>
         </div>
 
         <div id="vlsmRows" class="vlsm-rows"></div>
       </form>
 
-      <div id="vlsmError" class="alert alert-error hidden" role="alert"></div>
+      <div id="vlsmError" class="notice notice-error hidden" role="alert"></div>
     </div>
 
-    <div id="vlsmResults" class="results-stack hidden">
-      <div class="card">
-        <div class="card-header-row">
-          <h2 class="card-title">Address Space Utilization</h2>
-          <button type="button" id="exportVlsmCsvBtn" class="btn btn-ghost btn-sm">Export CSV</button>
+    <div id="vlsmResults" class="stack hidden">
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-head-left">
+            <span class="section-code mono">B1</span>
+            <h2 class="panel-title">ADDRESS SPACE PARTITION MAP</h2>
+          </div>
+          <button type="button" id="exportVlsmCsvBtn" class="btn btn-ghost btn-sm mono">EXPORT CSV</button>
         </div>
-        <div id="vlsmSummaryText" class="muted-text"></div>
-        <div id="vlsmBar" class="utilization-bar" aria-label="Address space allocation bar"></div>
-        <div id="vlsmFreeBlocks" class="free-blocks"></div>
+        <p id="vlsmSummaryText" class="summary-line mono"></p>
+        <div id="vlsmBar" class="partition-map" aria-label="Address space partition map"></div>
+        <div id="vlsmFreeBlocks" class="free-block-list mono"></div>
       </div>
 
-      <div class="card">
-        <h2 class="card-title">VLSM Allocation Table</h2>
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-head-left">
+            <span class="section-code mono">B2</span>
+            <h2 class="panel-title">ALLOCATION LEDGER</h2>
+          </div>
+        </div>
         <div class="table-wrap">
-          <table class="data-table">
+          <table class="spec-table">
             <thead>
               <tr>
-                <th>Subnet</th>
-                <th>Need</th>
-                <th>Usable</th>
-                <th>Allocated CIDR</th>
-                <th>Subnet Mask</th>
-                <th>Usable Host Range</th>
-                <th>Broadcast</th>
-                <th>Util %</th>
+                <th>SUBNET</th>
+                <th>NEED</th>
+                <th>USABLE</th>
+                <th>ALLOCATED CIDR</th>
+                <th>SUBNET MASK</th>
+                <th>USABLE RANGE</th>
+                <th>BROADCAST</th>
+                <th>UTILIZATION</th>
               </tr>
             </thead>
             <tbody id="vlsmTableBody"></tbody>
@@ -82,63 +92,66 @@
 
   <!-- Equal Split Mode -->
   <div id="mode-split" class="mode-panel">
-    <div class="card">
-      <form id="splitForm" class="form-stack">
-        <div class="input-row">
-          <div class="field field-grow">
-            <label for="splitBaseCidr">Parent CIDR Block</label>
+    <div class="panel command-panel">
+      <form id="splitForm" class="command-form">
+        <div class="command-grid">
+          <div class="field field-primary">
+            <label for="splitBaseCidr">PARENT CIDR BLOCK</label>
             <input
               id="splitBaseCidr"
               type="text"
-              class="mono-input"
+              class="hero-input mono"
               value="192.168.1.0/24"
-              placeholder="e.g. 192.168.1.0/24"
+              placeholder="192.168.1.0/24"
               required
             />
           </div>
-          <div class="field">
-            <label for="splitNewPrefix">Target Prefix (e.g. 26)</label>
+          <div class="field field-sm">
+            <label for="splitNewPrefix">TARGET PREFIX</label>
             <input
               id="splitNewPrefix"
               type="number"
               min="0"
               max="32"
               value="26"
-              class="mono-input"
+              class="hero-input mono"
               required
             />
           </div>
-          <div class="field field-submit">
+          <div class="field field-action">
             <label>&nbsp;</label>
-            <button type="submit" class="btn btn-primary">Split Network</button>
+            <button type="submit" class="btn btn-primary">SPLIT BLOCK</button>
           </div>
         </div>
       </form>
-      <div id="splitError" class="alert alert-error hidden" role="alert"></div>
+      <div id="splitError" class="notice notice-error hidden" role="alert"></div>
     </div>
 
-    <div id="splitResults" class="results-stack hidden">
-      <div class="card">
-        <div class="card-header-row">
-          <div>
-            <h2 class="card-title" id="splitSummaryTitle">Split Results</h2>
-            <p class="muted-text" id="splitSummaryMeta"></p>
+    <div id="splitResults" class="stack hidden">
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-head-left">
+            <span class="section-code mono">B3</span>
+            <div>
+              <h2 class="panel-title" id="splitSummaryTitle">SPLIT RESULTS</h2>
+              <p class="summary-line mono" id="splitSummaryMeta"></p>
+            </div>
           </div>
-          <button type="button" id="exportSplitCsvBtn" class="btn btn-ghost btn-sm">Export CSV</button>
+          <button type="button" id="exportSplitCsvBtn" class="btn btn-ghost btn-sm mono">EXPORT CSV</button>
         </div>
 
-        <div id="splitTruncatedNote" class="alert alert-info hidden"></div>
+        <div id="splitTruncatedNote" class="notice notice-gold hidden"></div>
 
         <div class="table-wrap">
-          <table class="data-table">
+          <table class="spec-table">
             <thead>
               <tr>
                 <th>#</th>
-                <th>CIDR Block</th>
-                <th>Network</th>
-                <th>Usable Host Range</th>
-                <th>Broadcast</th>
-                <th>Usable Hosts</th>
+                <th>CIDR BLOCK</th>
+                <th>NETWORK</th>
+                <th>USABLE HOST RANGE</th>
+                <th>BROADCAST</th>
+                <th>USABLE HOSTS</th>
               </tr>
             </thead>
             <tbody id="splitTableBody"></tbody>

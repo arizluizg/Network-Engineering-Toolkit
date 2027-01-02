@@ -1,4 +1,4 @@
-/* TCP Port Scanner tab */
+/* Module 03 — Multi-Threaded TCP Connect Port Scanner */
 (() => {
   const form = document.getElementById("scannerForm");
   const targetInput = document.getElementById("scanTarget");
@@ -38,7 +38,7 @@
     resultsBox.classList.remove("hidden");
 
     kpiIp.textContent = data.resolved_ip;
-    kpiHost.textContent = `Target: ${data.target}`;
+    kpiHost.textContent = `Host: ${data.target}`;
     kpiOpen.textContent = String(data.open_count);
     kpiClosed.textContent = `Closed: ${data.closed_count} · Filtered: ${data.filtered_count}`;
     kpiTotal.textContent = String(data.total_scanned);
@@ -62,18 +62,20 @@
 
       const tdPort = document.createElement("td");
       tdPort.className = "mono";
-      tdPort.textContent = String(item.port);
+      tdPort.style.fontWeight = "700";
+      tdPort.textContent = `${item.port}/tcp`;
 
       const tdState = document.createElement("td");
       const badge = document.createElement("span");
       const stateClass =
         item.state === "open"
-          ? "badge-open"
+          ? "state-open"
           : item.state === "filtered"
-          ? "badge-filtered"
-          : "badge-closed";
-      badge.className = `badge ${stateClass}`;
-      badge.textContent = item.state.toUpperCase();
+          ? "state-filtered"
+          : "state-closed";
+      const led = item.state === "open" ? "●" : item.state === "filtered" ? "◐" : "○";
+      badge.className = `state-pill ${stateClass}`;
+      badge.textContent = `${led} ${item.state.toUpperCase()}`;
       tdState.appendChild(badge);
 
       const tdService = document.createElement("td");
